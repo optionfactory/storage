@@ -37,7 +37,7 @@ public class FilesystemStorage implements Storage {
     public void store(String name, Path file, Permissions ignored) {
         try {
             Files.createDirectories(base);
-            Files.copy(file, base.resolve(name), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(file, resolve(Path.of(name)), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         }
@@ -46,7 +46,7 @@ public class FilesystemStorage implements Storage {
     @Override
     public void store(Path target, Path sourceFile, Permissions ignored) {
         try {
-            final var finalDestination = base.resolve(target);
+            final var finalDestination = resolve(target);
             Files.createDirectories(finalDestination.getParent());
             Files.copy(sourceFile, finalDestination, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
@@ -57,7 +57,7 @@ public class FilesystemStorage implements Storage {
     @Override
     public void store(Path target, InputStream in, Permissions ignored) {
         try {
-            final var finalDestination = base.resolve(target);
+            final var finalDestination = resolve(target);
             Files.createDirectories(finalDestination.getParent());
             Files.copy(in, finalDestination, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
@@ -73,7 +73,7 @@ public class FilesystemStorage implements Storage {
     public void store(String name, byte[] data, String mimeType, Permissions ignored) {
         try {
             Files.createDirectories(base);
-            Files.write(base.resolve(name), data, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            Files.write(resolve(Path.of(name)), data, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         }
@@ -82,7 +82,7 @@ public class FilesystemStorage implements Storage {
     @Override
     public InputStream retrieve(Path name) {
         try {
-            return Files.newInputStream(base.resolve(name));
+            return Files.newInputStream(resolve(name));
         } catch (IOException e) {
             throw new DataNotFoundException("Could not find %s".formatted(name), e);
         }
@@ -108,7 +108,7 @@ public class FilesystemStorage implements Storage {
 
     @Override
     public List<Path> list(Path path) {
-        return retrieveListing(base.resolve(path));
+        return retrieveListing(resolve(path));
     }
 
     private List<Path> retrieveListing(Path path) {
@@ -122,7 +122,7 @@ public class FilesystemStorage implements Storage {
     @Override
     public void copy(Path sourceName, Path targetName) {
         try {
-            Files.copy(base.resolve(sourceName), base.resolve(targetName));
+            Files.copy(resolve(sourceName), resolve(targetName));
         } catch (IOException ex) {
             throw new IllegalStateException("Unable to copy file", ex);
         }
@@ -135,12 +135,12 @@ public class FilesystemStorage implements Storage {
         }
         //TODO: override uri generation with a pre-defined schema/domain if files are served somehow
         final String path = String.join(File.separator, relativePath);
-        return base.resolve(path).toUri().toString();
+        return resolve(Path.of(path)).toUri().toString();
     }
 
     @Override
     public void delete(Path target) {
-        final var toBeDeleted = base.resolve(target);
+        final var toBeDeleted = resolve(target);
         if (!Files.exists(toBeDeleted)) {
             return;
         }
@@ -182,6 +182,14 @@ public class FilesystemStorage implements Storage {
     @Override
     public void unpublish(String name) {
         // noop
+    }
+
+    private Path resolve(Path other) {
+        final var root = base.toAbsolutePath().normalize();
+        if (!root.resolve(other).normalize().startsWith(root)) {
+            throw new IllegalArgumentException("Path '%s' escapes the storage base".formatted(other));
+        }
+        return base.resolve(other);
     }
 
 }

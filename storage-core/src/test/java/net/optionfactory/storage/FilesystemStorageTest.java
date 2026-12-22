@@ -11,6 +11,15 @@ import java.nio.file.Path;
 class FilesystemStorageTest {
 
     @Test
+    public void rejectsPathsEscapingTheBase(@TempDir Path root) throws IOException {
+        final var base = Files.createDirectories(root.resolve("base"));
+        Files.writeString(root.resolve("secret.txt"), "secret");
+        final var storage = new FilesystemStorage(base);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> storage.retrieve(Path.of("../secret.txt")));
+    }
+
+    @Test
     public void absoluteUrlJoinsSegmentsWithSlash(@TempDir Path base) {
         final var storage = new FilesystemStorage(base);
 
