@@ -273,10 +273,16 @@ public class S3Storage implements Storage {
     @Override
     public void delete(Path target) {
         try {
+            final var key = target.toString();
             final var toBeDeleted = list(target)
                     .stream()
-                    .map(element -> ObjectIdentifier.builder().key(element.toString()).build())
+                    .map(Path::toString)
+                    .filter(k -> k.equals(key) || k.startsWith(key + "/"))
+                    .map(k -> ObjectIdentifier.builder().key(k).build())
                     .toList();
+            if (toBeDeleted.isEmpty()) {
+                return;
+            }
             final var delete = DeleteObjectsRequest.builder()
                     .bucket(bucket)
                     .delete(builder -> builder.objects(toBeDeleted))
@@ -284,7 +290,7 @@ public class S3Storage implements Storage {
             s3.deleteObjects(delete);
         } catch (SdkException ex) {
             logger.error("Unable to delete {} from S3 bucket {}", target, bucket, ex);
-            throw new IllegalStateException(String.format("Unable to retrieve %s from S3 bucket %s", target, bucket), ex);
+            throw new IllegalStateException(String.format("Unable to delete %s from S3 bucket %s", target, bucket), ex);
         }
     }
 

@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 @Testcontainers
@@ -64,5 +65,22 @@ class S3StorageTest {
     @Test
     public void retrieveOfAMissingKeyThrowsDataNotFound() {
         Assertions.assertThrows(DataNotFoundException.class, () -> storage.retrieve(Path.of("missing.txt")));
+    }
+
+    @Test
+    public void deleteRemovesTheTargetAndItsChildrenOnly(@TempDir Path dir) throws IOException {
+        final var file = Files.writeString(dir.resolve("f.txt"), "f");
+        storage.store("a", file, Permissions.PRIVATE);
+        storage.store("a/x.txt", file, Permissions.PRIVATE);
+        storage.store("ab/y.txt", file, Permissions.PRIVATE);
+
+        storage.delete(Path.of("a"));
+
+        Assertions.assertEquals(List.of(Path.of("ab/y.txt")), storage.list());
+    }
+
+    @Test
+    public void deleteOfAMissingPathDoesNothing() {
+        Assertions.assertDoesNotThrow(() -> storage.delete(Path.of("missing")));
     }
 }

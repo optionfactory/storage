@@ -11,6 +11,10 @@
 *   [NEW] **`S3Storage` takes a configured `S3Client`.** `new S3Storage(s3Client, bucket,
     cacheMaxAge)` uses the given client, so an application can set its own endpoint, HTTP client
     or retry policy.
+*   [FIX] **`S3Storage.delete` removes the target and its children only.** It deleted every key
+    starting with the target, so `delete(Path.of("a"))` also removed `ab/...`; it now removes the
+    key `a` and the keys under `a/`. Deleting a path with no keys does nothing, where S3 rejected
+    the empty request and the call failed with an `IllegalStateException`.
 
 ## `storage-gcp`
 
