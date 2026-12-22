@@ -12,7 +12,7 @@
     </modules>
     <packaging>pom</packaging>
     <version>5.0-SNAPSHOT</version>
-    <description>Light wrapper for AWS S3 sdk and other small utilities</description>
+    <description>Unified storage interface with filesystem, Amazon S3 and Google Cloud Storage implementations</description>
     <url>https://github.com/optionfactory/storage</url>
     <licenses>
         <license>
