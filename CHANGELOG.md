@@ -15,6 +15,10 @@
     starting with the target, so `delete(Path.of("a"))` also removed `ab/...`; it now removes the
     key `a` and the keys under `a/`. Deleting a path with no keys does nothing, where S3 rejected
     the empty request and the call failed with an `IllegalStateException`.
+*   [FIX] **`S3Storage.store(target, inputStream, ...)` sets the content type and closes its
+    temporary file.** The stream was uploaded as `application/octet-stream` whatever the target;
+    the content type now follows the target's extension, as for `store(name, file, ...)`. The
+    temporary file the stream is copied to is now closed before the upload.
 
 ## `storage-gcp`
 

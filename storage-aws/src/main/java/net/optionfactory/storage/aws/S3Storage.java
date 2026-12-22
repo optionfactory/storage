@@ -120,9 +120,11 @@ public class S3Storage implements Storage {
                     .cacheControl(String.format("max-age=%d", cacheMaxAge))
                     .acl(aclFromPermissions(permissions))
                     .build();
-            final var tempFileSoftened = createTempFileSoftened();
+            final var tempFileSoftened = createTempFileSoftened("-" + target.getFileName());
             try {
-                in.transferTo(Files.newOutputStream(tempFileSoftened));
+                try (var out = Files.newOutputStream(tempFileSoftened)) {
+                    in.transferTo(out);
+                }
                 s3.putObject(request, RequestBody.fromFile(tempFileSoftened));
             } catch (IOException e) {
                 throw new RuntimeException(e);
@@ -294,9 +296,9 @@ public class S3Storage implements Storage {
         }
     }
 
-    private Path createTempFileSoftened() {
+    private Path createTempFileSoftened(String suffix) {
         try {
-            return Files.createTempFile("storage-", ".tmp");
+            return Files.createTempFile("storage-", suffix); // the SDK picks the content type from the extension
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

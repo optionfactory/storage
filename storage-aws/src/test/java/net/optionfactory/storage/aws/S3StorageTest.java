@@ -14,8 +14,10 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -82,5 +84,12 @@ class S3StorageTest {
     @Test
     public void deleteOfAMissingPathDoesNothing() {
         Assertions.assertDoesNotThrow(() -> storage.delete(Path.of("missing")));
+    }
+
+    @Test
+    public void storingAStreamSetsTheContentTypeFromTheTargetExtension() {
+        storage.store(Path.of("docs/report.pdf"), new ByteArrayInputStream("%PDF-1.4".getBytes(StandardCharsets.UTF_8)), Permissions.PRIVATE);
+
+        Assertions.assertEquals("application/pdf", s3.headObject(h -> h.bucket(bucket).key("docs/report.pdf")).contentType());
     }
 }
