@@ -11,7 +11,7 @@
         <module>storage-gcp</module>
     </modules>
     <packaging>pom</packaging>
-    <version>5.0</version>
+    <version>5.1-SNAPSHOT</version>
     <description>Unified storage interface with filesystem, Amazon S3 and Google Cloud Storage implementations</description>
     <url>https://github.com/optionfactory/storage</url>
     <licenses>
