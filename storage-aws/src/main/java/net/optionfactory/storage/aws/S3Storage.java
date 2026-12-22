@@ -72,10 +72,18 @@ public class S3Storage implements Storage {
      * @param cacheMaxAge the max-age value for Cache-Control header in seconds
      */
     public S3Storage(AwsCredentialsProvider provider, Region region, String bucket, long cacheMaxAge) {
-        this.s3 = S3Client.builder()
-                .credentialsProvider(provider)
-                .region(region)
-                .build();
+        this(S3Client.builder().credentialsProvider(provider).region(region).build(), bucket, cacheMaxAge);
+    }
+
+    /**
+     * Constructs an S3Storage on a client configured by the caller, e.g. with a custom endpoint.
+     *
+     * @param s3          the S3 client
+     * @param bucket      the S3 bucket name
+     * @param cacheMaxAge the max-age value for Cache-Control header in seconds
+     */
+    public S3Storage(S3Client s3, String bucket, long cacheMaxAge) {
+        this.s3 = s3;
         this.bucket = bucket;
         this.cacheMaxAge = cacheMaxAge;
     }

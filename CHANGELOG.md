@@ -8,6 +8,15 @@
     is missing or unknown). Files with a meaningful extension keep their content type; files
     without one, or with a misleading one, are now stored as `application/octet-stream`.
     Applications that used Tika through this library must declare `tika-core` themselves.
+*   [NEW] **`S3Storage` takes a configured `S3Client`.** `new S3Storage(s3Client, bucket,
+    cacheMaxAge)` uses the given client, so an application can set its own endpoint, HTTP client
+    or retry policy.
+
+## `storage-gcp`
+
+*   [NEW] **`GcpStorage` takes a configured `Storage` client.** `new GcpStorage(storage, bucketId,
+    uniformBucketLevelAccess)` uses the given client, so an application can set its own host,
+    credentials or retry settings.
 
 ## `storage-core`
 

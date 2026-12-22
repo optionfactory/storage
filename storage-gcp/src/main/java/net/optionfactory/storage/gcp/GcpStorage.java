@@ -44,8 +44,19 @@ public class GcpStorage implements Storage {
      * @param uniformBucketLevelAccess whether the bucket has uniform bucket-level access enabled
      */
     public GcpStorage(String projectId, String bucketId, boolean uniformBucketLevelAccess) {
+        this(StorageOptions.newBuilder().setProjectId(projectId).build().getService(), bucketId, uniformBucketLevelAccess);
+    }
+
+    /**
+     * Constructs a GcpStorage on a client configured by the caller, e.g. with a custom host.
+     *
+     * @param storage                  the GCS client
+     * @param bucketId                 the GCS bucket ID
+     * @param uniformBucketLevelAccess whether the bucket has uniform bucket-level access enabled
+     */
+    public GcpStorage(com.google.cloud.storage.Storage storage, String bucketId, boolean uniformBucketLevelAccess) {
         this.bucket = bucketId;
-        this.storage = StorageOptions.newBuilder().setProjectId(projectId).build().getService();
+        this.storage = storage;
         this.uniformBucketLevelAccess = uniformBucketLevelAccess;
     }
 
