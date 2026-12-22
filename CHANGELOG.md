@@ -26,5 +26,7 @@
 
 ## Dependencies
 
+*   [DEP] **AWS SDK 2.61.5 and google-cloud-storage 2.82.0.** `storage-aws` and `storage-gcp`
+    bring the newer SDKs; their APIs used by this library did not change.
 *   [DEP] **slf4j-api 2.0.20.** The test dependencies are log4j 2.26.1, aligned across
     `log4j-api`, `log4j-core` and `log4j-slf4j2-impl`, and junit-jupiter 6.1.3.
