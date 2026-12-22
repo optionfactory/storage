@@ -20,7 +20,7 @@ Add the desired dependency to your `pom.xml` file:
 <dependency>
     <groupId>net.optionfactory</groupId>
     <artifactId>storage-core</artifactId>
-    <version>4.0-SNAPSHOT</version>
+    <version>5.0</version>
 </dependency>
 ```
 
@@ -29,7 +29,7 @@ Add the desired dependency to your `pom.xml` file:
 <dependency>
     <groupId>net.optionfactory</groupId>
     <artifactId>storage-aws</artifactId>
-    <version>4.0-SNAPSHOT</version>
+    <version>5.0</version>
 </dependency>
 ```
 
@@ -38,7 +38,7 @@ Add the desired dependency to your `pom.xml` file:
 <dependency>
     <groupId>net.optionfactory</groupId>
     <artifactId>storage-gcp</artifactId>
-    <version>4.0-SNAPSHOT</version>
+    <version>5.0</version>
 </dependency>
 ```
 
@@ -95,6 +95,10 @@ Storage storage = new GcpStorage(
 storage.store(Path.of("report.csv"), Paths.get("data.csv"), Permissions.PRIVATE);
 ```
 
+`GcpStorage.delete(path)` removes the single object named `path`, when it exists. Unlike
+`FilesystemStorage` and `S3Storage`, it does not remove the objects under `path/`: to delete a
+"directory", list it and delete each object.
+
 ### Zipper Utility
 
 The `Zipper` class provides static methods for simple ZIP archive management.
@@ -110,6 +114,16 @@ Path zipPath = Zipper.compress(List.of(Paths.get("file1.txt"), Paths.get("file2.
 Map<String, InputStream> streams = Map.of("data.txt", new ByteArrayInputStream("content".getBytes()));
 byte[] zipData = Zipper.compress(streams);
 ```
+
+## Known issues
+
+- `S3Storage.delete(path)` sends all the keys under `path` in a single `DeleteObjects` request,
+  which S3 limits to 1000 keys: deleting more than 1000 objects at once fails with an
+  `IllegalStateException`.
+- `FilesystemStorage.delete(Path.of(""))` deletes the whole base directory, contents included.
+- `FilesystemStorage` checks that paths stay inside its base by their text only (`..` segments
+  and absolute paths are rejected): a symbolic link inside the base that points outside it is
+  followed.
 
 ## Requirements
 
