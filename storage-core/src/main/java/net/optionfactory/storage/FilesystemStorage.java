@@ -11,7 +11,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
 import java.util.UUID;
@@ -73,7 +72,7 @@ public class FilesystemStorage implements Storage {
     public void store(String name, byte[] data, String mimeType, Permissions ignored) {
         try {
             Files.createDirectories(base);
-            Files.write(resolve(Path.of(name)), data, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            Files.write(resolve(Path.of(name)), data);
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         }

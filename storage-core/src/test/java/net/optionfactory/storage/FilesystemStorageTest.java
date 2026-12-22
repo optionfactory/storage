@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -24,6 +25,16 @@ class FilesystemStorageTest {
         final var storage = new FilesystemStorage(base);
 
         Assertions.assertTrue(storage.absoluteUrl("a", "b.txt").endsWith("/a/b.txt"));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void storingBytesOverwritesTheWholeFile(@TempDir Path base) throws IOException {
+        final var storage = new FilesystemStorage(base);
+        storage.store("f.txt", "abcdef".getBytes(StandardCharsets.UTF_8), "text/plain", Permissions.PRIVATE);
+        storage.store("f.txt", "xy".getBytes(StandardCharsets.UTF_8), "text/plain", Permissions.PRIVATE);
+
+        Assertions.assertEquals("xy", Files.readString(base.resolve("f.txt")));
     }
 
     @Test
