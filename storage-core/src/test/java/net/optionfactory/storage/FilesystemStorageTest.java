@@ -62,4 +62,15 @@ class FilesystemStorageTest {
 
         Assertions.assertThrows(DataNotFoundException.class, () -> storage.retrieve(Path.of("missing.txt")));
     }
+
+    @Test
+    public void copyReplacesAnExistingTarget(@TempDir Path base) throws IOException {
+        Files.writeString(base.resolve("source.txt"), "new");
+        Files.writeString(base.resolve("target.txt"), "old");
+        final var storage = new FilesystemStorage(base);
+
+        storage.copy(Path.of("source.txt"), Path.of("target.txt"));
+
+        Assertions.assertEquals("new", Files.readString(base.resolve("target.txt")));
+    }
 }
