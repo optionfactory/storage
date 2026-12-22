@@ -1,0 +1,30 @@
+# version 5.0
+
+## `storage-aws`
+
+*   [BREAKING] **`tika-core` is no longer a dependency.** `S3Storage.store(name, file, permissions)`
+    detected the content type with Tika, from the file's bytes and name; it now leaves it to the
+    AWS SDK, which picks it from the file extension (`application/octet-stream` when the extension
+    is missing or unknown). Files with a meaningful extension keep their content type; files
+    without one, or with a misleading one, are now stored as `application/octet-stream`.
+    Applications that used Tika through this library must declare `tika-core` themselves.
+
+## `storage-core`
+
+*   [FIX] **`Zipper.decompress(dst, ...)` rejects entries escaping the destination.** An entry
+    named like `../evil.txt` was written outside `dst` (zip slip); it now fails with an
+    `IllegalArgumentException` before anything is written. The returned paths are now absolute and
+    normalized, where they had the form of `dst`.
+*   [FIX] **`FilesystemStorage` rejects paths escaping its base.** A relative path with `..` or an
+    absolute path given to `store`, `retrieve`, `list`, `copy`, `delete` or `absoluteUrl` reached
+    files outside the base directory; it now fails with an `IllegalArgumentException`.
+*   [FIX] **`FilesystemStorage.absoluteUrl` joins segments with the file separator.** It used the
+    path list separator, so `absoluteUrl("a", "b.txt")` pointed to a file named `a:b.txt` on
+    Linux and macOS.
+*   [FIX] **The deprecated `FilesystemStorage.store(name, bytes, ...)` replaces the whole file.**
+    Overwriting a file with shorter content left the tail of the previous content in place.
+
+## Dependencies
+
+*   [DEP] **slf4j-api 2.0.20.** The test dependencies are log4j 2.26.1, aligned across
+    `log4j-api`, `log4j-core` and `log4j-slf4j2-impl`, and junit-jupiter 6.1.3.
