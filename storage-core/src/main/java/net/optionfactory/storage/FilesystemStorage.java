@@ -134,7 +134,7 @@ public class FilesystemStorage implements Storage {
             throw new IllegalArgumentException("At least one relative path must be specified.");
         }
         //TODO: override uri generation with a pre-defined schema/domain if files are served somehow
-        final String path = String.join(File.pathSeparator, relativePath);
+        final String path = String.join(File.separator, relativePath);
         return base.resolve(path).toUri().toString();
     }
 
