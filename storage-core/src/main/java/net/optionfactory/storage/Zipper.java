@@ -59,9 +59,13 @@ public class Zipper {
      */
     public static List<Path> decompress(Path dst, InputStream zippedFile) {
         final var decompressedFiles = new ArrayList<Path>();
+        final var root = dst.toAbsolutePath().normalize();
         decompress(zippedFile, (entry, is) -> {
             try {
-                final var output = dst.resolve(entry.getName());
+                final var output = root.resolve(entry.getName()).normalize();
+                if (!output.startsWith(root)) {
+                    throw new IllegalArgumentException("Zip entry '%s' escapes the destination directory".formatted(entry.getName()));
+                }
                 if (output.toFile().exists()) {
                     logger.debug("File '{}' already exists...", output);
                     decompressedFiles.add(output);

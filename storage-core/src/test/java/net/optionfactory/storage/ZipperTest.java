@@ -3,6 +3,7 @@ package net.optionfactory.storage;
 import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -132,5 +133,14 @@ class ZipperTest {
         Assertions.assertEquals(2, decompressed.size());
         Assertions.assertArrayEquals("Memory 1".getBytes(StandardCharsets.UTF_8), decompressed.get("m1.txt"));
         Assertions.assertArrayEquals("Memory 2".getBytes(StandardCharsets.UTF_8), decompressed.get("m2.txt"));
+    }
+
+    @Test
+    public void decompressRejectsEntriesEscapingTheDestination(@TempDir Path base) throws IOException {
+        final var dst = Files.createDirectories(base.resolve("dst"));
+        final var zipBytes = Zipper.compress(Map.of("../evil.txt", new ByteArrayInputStream("evil".getBytes(StandardCharsets.UTF_8))));
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> Zipper.decompress(dst, new ByteArrayInputStream(zipBytes)));
+        Assertions.assertFalse(Files.exists(base.resolve("evil.txt")));
     }
 }
