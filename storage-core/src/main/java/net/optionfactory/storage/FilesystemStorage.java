@@ -1,6 +1,5 @@
 package net.optionfactory.storage;
 
-import org.apache.commons.io.IOUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -92,7 +91,7 @@ public class FilesystemStorage implements Storage {
         try {
             final Path temp = Files.createTempFile(UUID.randomUUID().toString(), ".tmp");
             try (final OutputStream os = Files.newOutputStream(temp)) {
-                IOUtils.copy(inputStream, os);
+                inputStream.transferTo(os);
                 return temp;
             }
         } catch (IOException e) {

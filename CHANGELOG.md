@@ -28,10 +28,10 @@
 
 ## `storage-core`
 
-*   [FIX] **`Zipper.decompress(dst, ...)` rejects entries escaping the destination.** An entry
-    named like `../evil.txt` was written outside `dst` (zip slip); it now fails with an
-    `IllegalArgumentException` before anything is written. The returned paths are now absolute and
-    normalized, where they had the form of `dst`.
+*   [BREAKING] **`Zipper` is removed, and with it the Apache Commons dependencies.** The zip
+    utilities had nothing to do with storage. `storage-core` no longer brings `commons-compress`,
+    nor `commons-io`, `commons-lang3` and `commons-codec` through it: applications using `Zipper`
+    can use `java.util.zip`, and applications using any of these libraries must declare them.
 *   [FIX] **`FilesystemStorage` rejects paths escaping its base.** A relative path with `..` or an
     absolute path given to `store`, `retrieve`, `list`, `copy`, `delete` or `absoluteUrl` reached
     files outside the base directory; it now fails with an `IllegalArgumentException`.

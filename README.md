@@ -9,7 +9,6 @@ A lightweight Java library for managing file storage across various backends, in
 - Support for **Google Cloud Storage**.
 - **Local Filesystem** implementation.
 - Permission management (Public Read / Private).
-- `Zipper` utility for easy ZIP file compression and decompression.
 
 ## Installation
 
@@ -98,22 +97,6 @@ storage.store(Path.of("report.csv"), Paths.get("data.csv"), Permissions.PRIVATE)
 `GcpStorage.delete(path)` removes the single object named `path`, when it exists. Unlike
 `FilesystemStorage` and `S3Storage`, it does not remove the objects under `path/`: to delete a
 "directory", list it and delete each object.
-
-### Zipper Utility
-
-The `Zipper` class provides static methods for simple ZIP archive management.
-
-```java
-// Decompression
-List<Path> files = Zipper.decompress(Paths.get("/target/dir"), Paths.get("archive.zip"));
-
-// File compression
-Path zipPath = Zipper.compress(List.of(Paths.get("file1.txt"), Paths.get("file2.txt")), Paths.get("output.zip"));
-
-// In-memory compression
-Map<String, InputStream> streams = Map.of("data.txt", new ByteArrayInputStream("content".getBytes()));
-byte[] zipData = Zipper.compress(streams);
-```
 
 ## Known issues
 

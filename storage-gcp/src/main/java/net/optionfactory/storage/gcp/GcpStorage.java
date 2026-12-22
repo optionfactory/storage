@@ -8,7 +8,6 @@ import com.google.cloud.storage.StorageOptions;
 import net.optionfactory.storage.DataNotFoundException;
 import net.optionfactory.storage.Permissions;
 import net.optionfactory.storage.Storage;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -134,7 +133,7 @@ public class GcpStorage implements Storage {
         try {
             final Path temp = Files.createTempFile(bucket, ".tmp");
             try (final OutputStream os = Files.newOutputStream(temp)) {
-                IOUtils.copy(inputStream, os);
+                inputStream.transferTo(os);
                 return temp;
             }
         } catch (IOException e) {
