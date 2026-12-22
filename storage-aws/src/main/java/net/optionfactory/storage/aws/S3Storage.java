@@ -4,7 +4,6 @@ import net.optionfactory.storage.DataNotFoundException;
 import net.optionfactory.storage.Permissions;
 import net.optionfactory.storage.Storage;
 import org.apache.commons.io.IOUtils;
-import org.apache.tika.Tika;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -32,7 +31,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Implementation of {@link Storage} that uses Amazon S3.
@@ -40,9 +38,7 @@ import java.util.Optional;
 public class S3Storage implements Storage {
 
     private static final Logger logger = LoggerFactory.getLogger(S3Storage.class);
-    private static final String DEFAULT_CONTENT_TYPE = "binary/octet-stream";
     private static final String URL_TEMPLATE = "https://%s.s3.amazonaws.com/%s";
-    private final Tika tika = new Tika();
     private final S3Client s3;
     private final String bucket;
     private final long cacheMaxAge;
@@ -87,13 +83,11 @@ public class S3Storage implements Storage {
     @Override
     public void store(String name, Path sourceFile, Permissions permissions) {
         try {
-            final String contentType = contentTypeForFile(sourceFile);
-            logger.info("Uploading to S3 file {} with content type {}", sourceFile, contentType);
+            logger.info("Uploading to S3 file {}", sourceFile);
             final var request = PutObjectRequest.builder()
                     .bucket(bucket)
                     .key(name)
                     .cacheControl(String.format("max-age=%d", cacheMaxAge))
-                    .contentType(contentType)
                     .acl(aclFromPermissions(permissions))
                     .build();
             s3.putObject(request, sourceFile);
@@ -258,16 +252,6 @@ public class S3Storage implements Storage {
                 .map(S3Object::key)
                 .map(Path::of)
                 .toList();
-    }
-
-    private String contentTypeForFile(Path file) {
-        try {
-            return Optional.ofNullable(tika.detect(file))
-                    .orElse(DEFAULT_CONTENT_TYPE);
-        } catch (IOException ex) {
-            logger.error("Unable to determine MIME type for file {}", file.toString(), ex);
-            return DEFAULT_CONTENT_TYPE;
-        }
     }
 
     @Override
