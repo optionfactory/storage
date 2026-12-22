@@ -35,7 +35,8 @@
 *   [BREAKING] **`FilesystemStorage.copy` replaces an existing target.** It failed with an
     `IllegalStateException` when the target existed, while `S3Storage` and `GcpStorage` replace it
     and every `store` overwrites. Code relying on the failure to avoid overwriting a file must
-    check for the target before copying.
+    check for the target before copying. The missing directories of the target are now created,
+    as `store` does, where the copy failed.
 *   [FIX] **`FilesystemStorage` rejects paths escaping its base.** A relative path with `..` or an
     absolute path given to `store`, `retrieve`, `list`, `copy`, `delete` or `absoluteUrl` reached
     files outside the base directory; it now fails with an `IllegalArgumentException`.

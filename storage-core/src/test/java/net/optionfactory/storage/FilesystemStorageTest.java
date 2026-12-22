@@ -73,4 +73,14 @@ class FilesystemStorageTest {
 
         Assertions.assertEquals("new", Files.readString(base.resolve("target.txt")));
     }
+
+    @Test
+    public void copyCreatesTheMissingDirectoriesOfTheTarget(@TempDir Path base) throws IOException {
+        Files.writeString(base.resolve("source.txt"), "content");
+        final var storage = new FilesystemStorage(base);
+
+        storage.copy(Path.of("source.txt"), Path.of("new/dir/target.txt"));
+
+        Assertions.assertEquals("content", Files.readString(base.resolve("new/dir/target.txt")));
+    }
 }

@@ -120,7 +120,9 @@ public class FilesystemStorage implements Storage {
     @Override
     public void copy(Path sourceName, Path targetName) {
         try {
-            Files.copy(resolve(sourceName), resolve(targetName), StandardCopyOption.REPLACE_EXISTING);
+            final var finalDestination = resolve(targetName);
+            Files.createDirectories(finalDestination.getParent());
+            Files.copy(resolve(sourceName), finalDestination, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
             throw new IllegalStateException("Unable to copy file", ex);
         }
